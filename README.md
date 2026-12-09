@@ -22,6 +22,10 @@ In a separate [frozen exploratory macro-augmentation experiment](MACRO_AUGMENTAT
 
 A [separate later-window evaluation](TEMPORAL_EXTENSION_RESULTS.md) tests the old frozen models on 200 industry predictions from Jan 2025–Aug 2026 origins, using the separately pinned CRSP CIZ-based French data vintage. The factor Ridge had the lowest MAE and RMSE among the four full-coverage references. On 170 matched predictions, macro augmentation lowered MAE by 1.75% but increased RMSE by 0.20%; uncertainty intervals crossed zero. Three forecast origins lack an exact three-month unemployment change due to the missing October 2025 survey during the federal appropriations lapse, so the pre-outcome amendment prohibits imputation and discloses the restricted sample. This is a retrospective new-to-project window, not live trading evidence.
 
+## Literature-driven econometric benchmarks
+
+A [matched HAR-inspired and GARCH comparison](HAR_GARCH_RESULTS.md) adds conventional volatility models and variance-specific QLIKE, variance MSE, calibration, and stress diagnostics to the original held-out 830 rows. GARCH had the lowest QLIKE (0.63386 versus factor Ridge 0.68194), but its descriptive paired interval included zero. Five-control Ridge had the lowest MAE, nine-control Ridge had the lowest RMSE and variance MSE. No model dominated, and no tuning was performed on this known holdout. See the [frozen protocol](HAR_GARCH_PROTOCOL.md).
+
 ## At a glance
 
 | Historical demonstration | Result |
@@ -30,7 +34,7 @@ A [separate later-window evaluation](TEMPORAL_EXTENSION_RESULTS.md) tests the ol
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 69 passed |
+| Automated tests | 74 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
 The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. The aggregate and synthetic risk experiments do not use individual securities or real environmental disclosures; the separate stock benchmark does use individual security-level volatility characteristics. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
@@ -91,6 +95,7 @@ Use Python 3.12 in a virtual environment. Exact dependencies from the verified r
     python macro_vintage_audit.py --download
     python macro_augmentation_demo.py --download
     python temporal_extension_demo.py --download
+    python har_garch_demo.py --download
 
 On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
 
@@ -116,6 +121,8 @@ The generated directories remain local and are not tracked by Git:
 - MACRO_AUGMENTATION_PROTOCOL.md and MACRO_AUGMENTATION_RESULTS.md — pre-results protocol and negative result.
 - temporal_extension_demo.py and test_temporal_extension_demo.py — fixed temporal extension and archive-drift audit.
 - TEMPORAL_EXTENSION_PROTOCOL.md, TEMPORAL_EXTENSION_AMENDMENT.md and TEMPORAL_EXTENSION_RESULTS.md — original protocol, documented missing-data amendment, and extension findings.
+- har_garch_demo.py and test_har_garch_demo.py — matched HAR-inspired/GARCH benchmark, variance scoring and stress diagnostics.
+- HAR_GARCH_PROTOCOL.md and HAR_GARCH_RESULTS.md — literature motivation, fixed protocol and results.
 - requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
 
 ## Next research steps
