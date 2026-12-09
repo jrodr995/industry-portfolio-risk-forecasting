@@ -27,3 +27,8 @@ auth*.json
 .DS_Store
 Thumbs.db
 
+*.xlsx
+*.xlsb
+*.xls
+*.parquet
+*.feather

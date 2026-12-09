@@ -12,10 +12,10 @@ This independent research project explores risk forecasting with reproducible da
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 15 passed |
+| Automated tests | 34 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
-The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. No individual securities or real environmental disclosures are used.
+The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. Neither risk experiment uses individual securities or real environmental disclosures. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
 
 ## Historical findings
 
@@ -34,7 +34,7 @@ Errors describe annualized volatility, not investment returns. There is no claim
 
 [Historical methods, data sources, full results and caveats](HISTORICAL_RESULTS.md)
 
-## Two separate experiments
+## Three separate research components
 
 ### 1. Historical aggregate risk
 
@@ -52,6 +52,12 @@ A deterministic simulation creates fabricated daily market returns and delayed e
 
 This experiment is **not historical evidence**. The synthetic environmental feature is deliberately unrelated to real companies or actual EPA disclosures. [Synthetic results](SYNTHETIC_RESULTS.md)
 
+### 3. Environmental data and issuer identity foundation
+
+A real-data coverage pilot parses EPA GHGRP 2023 direct point-emitter and parent-company spreadsheets, and links six explicitly reviewed public issuer-name candidates to their archived SEC filings. It measures complete ownership allocations across 6,371 of 6,470 valid direct facility records (98.47%). Candidate issuer links cover 150 unique direct facilities, with 157 facility-parent edges. Every linked result is explicitly ineligible for historical modeling pending contemporaneous data-vintage, ownership and identity verification.
+
+A prospective security-level return contract rejects invalid or duplicate observations, missing provenance, ambiguous identifiers and invalid availability timestamps. It cannot establish licensing or historic coverage. No real stock experiment or actual environmental-feature performance is claimed. [Methods and verified coverage](ENVIRONMENTAL_FOUNDATION.md)
+
 ## Reproduce
 
 Use Python 3.12 in a virtual environment. Exact dependencies from the verified run are in requirements-lock.txt. A compatible-version fallback is in requirements.txt.
@@ -59,9 +65,11 @@ Use Python 3.12 in a virtual environment. Exact dependencies from the verified r
     python -m venv .venv
     source .venv/bin/activate
     pip install -r requirements-lock.txt
+    pip install -r requirements-foundation.txt
     OMP_NUM_THREADS=2 python -m pytest -q
     OMP_NUM_THREADS=2 python public_factor_demo.py --download
     OMP_NUM_THREADS=2 python experiment.py --output results_synthetic
+    python environmental_foundation.py --download
 
 On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
 
@@ -70,6 +78,8 @@ The generated directories remain local and are not tracked by Git:
 - public_demo_data/ — downloaded archival inputs.
 - results_public_demo/ — historical predictions, fold audit, metrics and run metadata.
 - results_synthetic/ — synthetic predictions, fold audit, metrics and run metadata.
+- data/environmental_pilot/ — hash-pinned EPA archives.
+- results_environmental_pilot/ — source provenance and candidate linkage coverage; not an ESG signal.
 
 ## Repository structure
 
@@ -77,13 +87,15 @@ The generated directories remain local and are not tracked by Git:
 - experiment.py — synthetic environmental-feature research scaffold.
 - test_public_factor_demo.py and test_experiment.py — offline unit and regression tests.
 - HISTORICAL_RESULTS.md and SYNTHETIC_RESULTS.md — detailed results and reproducibility notes.
-- requirements-lock.txt and requirements.txt — environment specification.
+- environmental_foundation.py and test_environmental_foundation.py — issuer-linkage pilot and prospective security-return contract.
+- ENVIRONMENTAL_FOUNDATION.md — EPA/SEC coverage, source dates, unresolved eligibility, and reproduction.
+- requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
 
 ## Next research steps
 
 1. Quantify uncertainty with month-level block-bootstrap or other dependence-aware inference; examine regime and per-industry performance without retuning the reported holdout.
 2. Verify permitted security-level total-return coverage, point-in-time identifiers, classifications, corporate actions and delistings.
-3. Build an environmental disclosure input using source release timestamps, historical facility-to-parent mapping, consistent units and data vintages. Public [EPA GHGRP](https://www.epa.gov/ghgreporting) and [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) are candidate sources, not part of the reported experiment.
+3. Extend the environmental coverage pilot using independently verified historical facility-to-parent-to-issuer mappings and contemporaneous source release timestamps, consistent units and data vintages. Public [EPA GHGRP](https://www.epa.gov/ghgreporting) and [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) are candidate sources, not part of the reported experiment.
 4. Evaluate the incremental environmental feature on a genuinely independent security-level risk experiment before making any related claims.
 
 This repository is an educational and recruiter-facing research demonstration. It is not financial advice.
