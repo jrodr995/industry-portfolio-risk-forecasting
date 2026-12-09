@@ -1,143 +1,108 @@
 # Industry Portfolio Risk Forecasting
 
-**Can transparent, backward-looking models improve one-month-ahead realized-volatility forecasts?**
+**An independent quantitative research lab for forecasting equity risk, auditing point-in-time data, and turning marginal forecasts into portfolio covariance and risk attribution.**
 
-This independent research project explores risk forecasting with reproducible data pipelines, simple baselines and machine learning. It grew out of an interest in environmental information and portfolio risk; it is not associated with a financial firm or an investment recommendation.
+The research asks whether transparent statistical and ML models improve next-month volatility forecasts relative to established baselines, which results survive a later evaluation window, and how revisions and dependence affect the interpretation.
 
-## Stock-level extension
+![Selected changes in forecast error versus each experiment's reference](docs/selected-results.svg)
 
-A separate [stock-level risk benchmark](STOCK_RISK_RESULTS.md) uses the openly licensed Open Source Asset Pricing release. On 819,513 held-out stock-months (15,175 distinct securities), the characteristic ridge reduced RMSE by 14.6% but increased MAE by 2.0% relative to persistence. This is retrospective and conditional on observed next-month volatility, not an alpha or environmental-signal claim.
+> Research demonstration only. The historical data are retrospective archives, not a certified live feed. Results measure forecast error, not alpha, investment performance, or optimal allocations.
 
-A [dependence-aware uncertainty audit](STOCK_RISK_UNCERTAINTY.md) extends those frozen predictions: the 14.59% RMSE reduction has a descriptive 95% paired month-block interval of 12.86–16.28% lower error; the MAE interval crosses zero. No holdout tuning or performance/alpha claim.
+## Results at a glance
 
-## Macroeconomic vintage audit
+| Research question | Evidence | Finding |
+|---|---|---|
+| [Can lagged market features improve industry risk forecasts?](HISTORICAL_RESULTS.md) | 10 industry portfolios; 8,817 daily dates; 830 frozen holdout predictions | Base Ridge reduced MAE 16.1% relative to trailing 63-day volatility. Factor Ridge had the lowest RMSE among original models. |
+| [Do extra stock characteristics help?](STOCK_RISK_RESULTS.md) | 819,513 matched stock-months, 15,175 securities | Characteristic Ridge reduced RMSE 14.59%, but increased MAE 1.99% vs persistence. [Uncertainty audit](STOCK_RISK_UNCERTAINTY.md) |
+| [Do revised economic data conceal lookahead?](MACRO_VINTAGE_AUDIT.md) | 1,248 historical features across 312 months | Later vintages reversed GDP growth sign in 22 signal months and industrial production growth sign in 30. |
+| [Do historically available macro features improve risk forecasts?](MACRO_AUGMENTATION_RESULTS.md) | 830 paired predictions, original frozen holdout | No: MAE +29.94%, RMSE +26.43% versus factor Ridge. |
+| [Does that conclusion survive a later window?](TEMPORAL_EXTENSION_RESULTS.md) | 200 full-coverage forecasts; 170 matched macro forecasts, Jan 2025–Aug 2026 origins | Factor Ridge leads the four full-coverage references; macro effect is inconclusive (MAE −1.75%, RMSE +0.20%). |
+| [How do traditional econometric models compare?](HAR_GARCH_RESULTS.md) | Six models on 830 identical holdout rows | GARCH lowest QLIKE; five-control Ridge lowest MAE; nine-control Ridge lowest RMSE and variance MSE. |
+| [Can better marginal forecasts improve portfolio risk?](COVARIANCE_RESULTS.md) | 83 months, three fixed hypothetical exposures, 415 PSD-validated matrices | Ridge-scaled covariance reduced matrix error 17.23% and equal-weight volatility RMSE 15.24% vs trailing covariance. |
+| [Can environmental disclosure data be linked historically?](ENVIRONMENTAL_FOUNDATION.md) | EPA/SEC data-engineering pilot; 6,371 complete facility allocations | Six reviewed issuer candidates; linkage is not yet eligible for a historical ESG model. |
 
-A separate [macro data availability and revision audit](MACRO_VINTAGE_AUDIT.md) reconstructs four features from official Philadelphia Fed GDP, unemployment and industrial production vintage archives across 312 monthly signal dates (2000–2025). Comparing the same economic observation periods to later revisions changes the sign of GDP growth in 22 signal months and industrial production growth in 30. The 1,248 retrospective diagnostic rows are kept separate from the historically eligible features. No market-return model is fitted in this module.
+The aggregate and stock targets have different units and populations; percentages compare models only within their own experiments. Reusing the 2018–2024 industry holdout makes the later method studies exploratory. The stock benchmark is conditional on observed next-month volatility, not a certified survivorship-free universe. The 2025–2026 window is previously unexamined for the fixed models, not a prospective live test.
 
-### Do the vintage-aware features improve forecasts?
+## Research design
 
-In a separate [frozen exploratory macro-augmentation experiment](MACRO_AUGMENTATION_RESULTS.md), adding four macro features to the original nine-control factor ridge increased MAE by 29.94% and RMSE by 26.43% across the same 830 holdout predictions. The original baseline replicated exactly. The [pre-results protocol](MACRO_AUGMENTATION_PROTOCOL.md) documents fixed choices and paired month-block resampling; the previously seen baseline holdout makes this exploratory rather than independent confirmation. The negative result is retained without tuning it away.
+```mermaid
+flowchart LR
+    A[Hash-pinned French archives] --> V[Validate dates, units, missing values]
+    B[Philadelphia Fed vintages] --> P[Point-in-time release rules]
+    V --> F[Lagged market features]
+    P --> F
+    F --> T[Purged training / frozen fit]
+    T --> H[Matched out-of-sample evaluation]
+    H --> R[Variance loss, uncertainty, stress]
+    T --> C[Marginal volatility × historical correlation]
+    C --> D[PSD covariance / fixed-exposure Euler risk]
+    E[Open Source Asset Pricing] --> S[Separate stock-level experiment]
+    G[EPA / SEC pilot] --> J[Historical identity eligibility gate]
+```
 
-### Temporal extension: 2025–2026
+- **Data lineage:** exact source hashes, explicit observation and availability dates, archive-version checks, missing-data diagnostics and no retrospective features in historical model inputs.
+- **Temporal discipline:** market inputs end in the preceding calendar month; outcomes are next-month risk; training labels must be completely observed before the fit cutoff. Macro release cutoffs are conservative and strictly precede actual forecast origins. The separate stock study uses exact next-calendar-month security joins and a different archival feature contract.
+- **Fair comparisons:** fixed matched rows, train-only scaling and preprocessing, established persistence and econometric references, explicitly frozen exploratory protocols.
+- **Model risk:** MAE, RMSE, variance MSE, QLIKE, calibration, cross-industry/time dependence-aware block resampling, stress diagnostics and positive semidefinite covariance validation.
+- **Honest results:** negative and mixed findings are preserved, not tuned away. Real environmental signal efficacy remains untested.
 
-A [separate later-window evaluation](TEMPORAL_EXTENSION_RESULTS.md) tests the old frozen models on 200 industry predictions from Jan 2025–Aug 2026 origins, using the separately pinned CRSP CIZ-based French data vintage. The factor Ridge had the lowest MAE and RMSE among the four full-coverage references. On 170 matched predictions, macro augmentation lowered MAE by 1.75% but increased RMSE by 0.20%; uncertainty intervals crossed zero. Three forecast origins lack an exact three-month unemployment change due to the missing October 2025 survey during the federal appropriations lapse, so the pre-outcome amendment prohibits imputation and discloses the restricted sample. This is a retrospective new-to-project window, not live trading evidence.
+## Experiments and methods
 
-## Literature-driven econometric benchmarks
+| Module | Entry point | Methods / results |
+|---|---|---|
+| Industry risk | `public_factor_demo.py` | [Historical results](HISTORICAL_RESULTS.md) |
+| Stock risk | `stock_risk_demo.py`, `stock_risk_uncertainty.py` | [Results](STOCK_RISK_RESULTS.md) · [Dependence audit](STOCK_RISK_UNCERTAINTY.md) |
+| Macro vintage quality | `macro_vintage_audit.py` | [Availability and revision audit](MACRO_VINTAGE_AUDIT.md) |
+| Macro augmentation | `macro_augmentation_demo.py` | [Protocol](MACRO_AUGMENTATION_PROTOCOL.md) · [Results](MACRO_AUGMENTATION_RESULTS.md) |
+| Later CIZ archive | `temporal_extension_demo.py` | [Protocol](TEMPORAL_EXTENSION_PROTOCOL.md) · [Amendment](TEMPORAL_EXTENSION_AMENDMENT.md) · [Results](TEMPORAL_EXTENSION_RESULTS.md) |
+| Econometric benchmarks | `har_garch_demo.py` | [Protocol](HAR_GARCH_PROTOCOL.md) · [Results](HAR_GARCH_RESULTS.md) |
+| Portfolio covariance | `covariance_risk_demo.py` | [Protocol](COVARIANCE_PROTOCOL.md) · [Results](COVARIANCE_RESULTS.md) |
+| Environmental linkage | `environmental_foundation.py` | [Coverage and eligibility](ENVIRONMENTAL_FOUNDATION.md) |
+| Synthetic disclosure mechanics | `experiment.py` | [Synthetic results](SYNTHETIC_RESULTS.md) |
 
-A [matched HAR-inspired and GARCH comparison](HAR_GARCH_RESULTS.md) adds conventional volatility models and variance-specific QLIKE, variance MSE, calibration, and stress diagnostics to the original held-out 830 rows. GARCH had the lowest QLIKE (0.63386 versus factor Ridge 0.68194), but its descriptive paired interval included zero. Five-control Ridge had the lowest MAE, nine-control Ridge had the lowest RMSE and variance MSE. No model dominated, and no tuning was performed on this known holdout. See the [frozen protocol](HAR_GARCH_PROTOCOL.md).
+The synthetic experiment uses fabricated returns and delayed disclosures to test code mechanics. It is not empirical ESG evidence.
 
-## Portfolio covariance and risk attribution
+## Reproduction
 
-The [multi-industry covariance study](COVARIANCE_RESULTS.md) combines frozen marginal Ridge forecasts with historical correlations. On 83 previously examined holdout months, it reduced mean covariance Frobenius error by 17.23% and equal-weight portfolio volatility RMSE by 15.24% versus trailing covariance. All 415 forecast/target matrices passed PSD validation. It also tests fixed concentrated and zero-net exposures and demonstrates Euler risk contributions; historical correlations remain unchanged by Ridge scaling. This is exploratory historical risk estimation, not investment performance or optimized allocations.
+Use Python 3.12 in a virtual environment. The dependency files describe the recorded project environment; see individual reports for actual run versions and source-specific requirements. All source downloads are explicit or documented by the corresponding runner. The runners fail closed when required pinned source bytes change.
 
-## At a glance
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-lock.txt -r requirements-foundation.txt
+python risk_lab.py
+```
 
-| Historical demonstration | Result |
-|---|---:|
-| Daily trading dates | 8,817 (1990–2024) |
-| Value-weighted US industry portfolios | 10 |
-| Out-of-sample predictions | 2,990 |
-| Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 79 passed |
-| Best holdout MAE | 0.067570 (base ridge model) |
+The verified [unified reproducibility runner](RISK_LAB_REPRODUCIBILITY.md) passed **87 tests, 10 experiment/audit CLIs, 127 claim checks and 10 source hashes** in a full cached run. It defaults to offline tests, never silently installs dependencies, and verifies selected published results directly from fresh outputs. Windows users can activate with `.venv\Scripts\activate`. The stock study's separate extra dependencies and source retrieval steps are documented in [the uncertainty audit](STOCK_RISK_UNCERTAINTY.md).
 
-The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. The aggregate and synthetic risk experiments do not use individual securities or real environmental disclosures; the separate stock benchmark does use individual security-level volatility characteristics. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
+For a unified cached run, use `python risk_lab.py --suite core --cache-root . --output results_risk_lab_core`; add `--download` only to explicitly retrieve missing pinned public archives. See [the runner guide](RISK_LAB_REPRODUCIBILITY.md) for environmental, stock and all-suite options.
 
-## Historical findings
+Individual reproducible experiments (see each report for cache/output options):
 
-The target is the annualized volatility of daily portfolio returns during the following calendar month. All features end one full calendar month before the signal, and training labels must be fully observed strictly before each model's training cutoff.
+```sh
+python public_factor_demo.py --download
+python macro_vintage_audit.py --download
+python macro_augmentation_demo.py --download
+python temporal_extension_demo.py --download
+python har_garch_demo.py --download
+python covariance_risk_demo.py --download
+```
 
-| Model | Frozen holdout MAE | Frozen holdout RMSE |
-|---|---:|---:|
-| Trailing 63-day volatility | 0.080569 | 0.142159 |
-| Exponentially weighted volatility | 0.075155 | 0.136935 |
-| Ridge, base features | **0.067570** | 0.124674 |
-| Ridge, with factor features | 0.072327 | **0.121981** |
+Run `experiment.py --output results_synthetic` for the synthetic example; see [environmental foundation](ENVIRONMENTAL_FOUNDATION.md) for its source-specific reproduction. Raw sources, individual forecasts, generated result tables, cache and secrets remain excluded from version control. Individual reports document pinned archive provenance, boundaries, and reproduction limits.
 
-The base ridge model achieved 16.1% lower MAE than the trailing-63 baseline. The factor-augmented model achieved the lowest RMSE, but its MAE was worse than the base ridge model. The finding is deliberately mixed: additional features are not automatically beneficial.
+## Data and research references
 
-Errors describe annualized volatility, not investment returns. There is no claim of statistical significance, alpha, profitability, or investability. Industry portfolios share market exposure, so the observations are not independent. The data provider reconstructs historical returns; the archived data do not provide true contemporaneous release vintages.
+- [Kenneth French Data Library, December 2024 archive](https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/data_library_202412_archive.html) and [current library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). FIZ and CIZ histories are pinned separately; inter-archive changes are measured rather than silently spliced.
+- [Chen & Zimmermann, Open Source Cross-Sectional Asset Pricing](https://huggingface.co/datasets/OpenSourceAP/CrossSection). Pinned CC BY 4.0 source revision; no raw security returns distributed.
+- [Philadelphia Fed Real-Time Data Set for Macroeconomists](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-full-time-series-history). Separate observation and vintage dates, revised diagnostics only.
+- [EPA GHGRP](https://www.epa.gov/ghgreporting) and [SEC financial statement data](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets). Candidate issuer mappings require historical identity and availability validation.
+- Corsi (2009), [heterogeneous autoregression](https://doi.org/10.1093/jjfinec/nbp001); Hansen & Lunde (2005), [GARCH benchmark evaluation](https://doi.org/10.1002/jae.800); Patton (2011), [volatility forecast loss functions](https://doi.org/10.1016/j.jeconom.2010.03.034); Ledoit & Wolf (2004), [covariance shrinkage](https://doi.org/10.1016/S0047-259X(03)00096-4); Kilic (2026 revision), [econometric versus machine-learning volatility forecasts](https://www.federalreserve.gov/econres/feds/linear-and-nonlinear-econometric-models-against-machine-learning-models.htm).
 
-[Historical methods, data sources, full results and caveats](HISTORICAL_RESULTS.md)
+## Next research questions
 
-## Three separate research components
+1. Freeze a genuinely prospective evaluation and avoid further optimizing the repeatedly viewed historical holdout.
+2. Verify permitted security-level total returns, identifiers, corporate actions, classifications and delistings before expanding to investable-universe analysis.
+3. Establish historically available environmental issuer/security mappings and source release timestamps; only then test incremental environmental features on a new held-out sample.
+4. Evaluate whether risk estimation gains persist under alternative covariance dynamics and independently specified market stress windows.
 
-### 1. Historical aggregate risk
-
-The public December 2024 [Kenneth R. French archive](https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/data_library_202412_archive.html) supplies value-weighted industry portfolio daily returns and Fama/French three-factor daily returns. Its underlying CRSP legacy FIZ vintage is fixed; downloaded files are verified with SHA-256. No source data are redistributed.
-
-- Validates date alignment, units, data coverage and missing-value markers.
-- Builds lagged trailing-risk and factor features.
-- Compares fixed volatility baselines and regularized regression using expanding annual evaluation windows.
-- Fits models once before January 2018 for the entirely frozen final holdout.
-- Produces per-industry error metrics, prediction dates and fit-boundary audit tables.
-
-### 2. Synthetic environmental disclosure scaffold
-
-A deterministic simulation creates fabricated daily market returns and delayed environmental disclosures with planted relationships. It tests publication-aware as-of joins, feature ablation, rolling forecasts, model preprocessing and train-label purging without requiring licensed security-level data.
-
-This experiment is **not historical evidence**. The synthetic environmental feature is deliberately unrelated to real companies or actual EPA disclosures. [Synthetic results](SYNTHETIC_RESULTS.md)
-
-### 3. Environmental data and issuer identity foundation
-
-A real-data coverage pilot parses EPA GHGRP 2023 direct point-emitter and parent-company spreadsheets, and links six explicitly reviewed public issuer-name candidates to their archived SEC filings. It measures complete ownership allocations across 6,371 of 6,470 valid direct facility records (98.47%). Candidate issuer links cover 150 unique direct facilities, with 157 facility-parent edges. Every linked result is explicitly ineligible for historical modeling pending contemporaneous data-vintage, ownership and identity verification.
-
-A prospective security-level return contract rejects invalid or duplicate observations, missing provenance, ambiguous identifiers and invalid availability timestamps. It cannot establish licensing or historic coverage. No real environmental-feature performance is claimed. [Methods and verified coverage](ENVIRONMENTAL_FOUNDATION.md)
-
-## Reproduce
-
-Use Python 3.12 in a virtual environment. Exact dependencies from the verified run are in requirements-lock.txt. A compatible-version fallback is in requirements.txt.
-
-    python -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements-lock.txt
-    pip install -r requirements-foundation.txt
-    OMP_NUM_THREADS=2 python -m pytest -q
-    OMP_NUM_THREADS=2 python public_factor_demo.py --download
-    OMP_NUM_THREADS=2 python experiment.py --output results_synthetic
-    python environmental_foundation.py --download
-    python macro_vintage_audit.py --download
-    python macro_augmentation_demo.py --download
-    python temporal_extension_demo.py --download
-    python har_garch_demo.py --download
-    python covariance_risk_demo.py --download
-
-On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
-
-The generated directories remain local and are not tracked by Git:
-
-- public_demo_data/ — downloaded archival inputs.
-- results_public_demo/ — historical predictions, fold audit, metrics and run metadata.
-- results_synthetic/ — synthetic predictions, fold audit, metrics and run metadata.
-- data/environmental_pilot/ — hash-pinned EPA archives.
-- results_environmental_pilot/ — source provenance and candidate linkage coverage; not an ESG signal.
-
-## Repository structure
-
-- public_factor_demo.py — archived-data adapter and historical aggregate experiment.
-- experiment.py — synthetic environmental-feature research scaffold.
-- test_public_factor_demo.py and test_experiment.py — offline unit and regression tests.
-- HISTORICAL_RESULTS.md and SYNTHETIC_RESULTS.md — detailed results and reproducibility notes.
-- environmental_foundation.py and test_environmental_foundation.py — issuer-linkage pilot and prospective security-return contract.
-- ENVIRONMENTAL_FOUNDATION.md — EPA/SEC coverage, source dates, unresolved eligibility, and reproduction.
-- macro_vintage_audit.py and test_macro_vintage_audit.py — conservative publication-vintage data reconstruction and tests.
-- MACRO_VINTAGE_AUDIT.md — data provenance, revision diagnostics, timing policy and reproduction.
-- macro_augmentation_demo.py and test_macro_augmentation_demo.py — matched frozen baseline and macro-augmented comparison.
-- MACRO_AUGMENTATION_PROTOCOL.md and MACRO_AUGMENTATION_RESULTS.md — pre-results protocol and negative result.
-- temporal_extension_demo.py and test_temporal_extension_demo.py — fixed temporal extension and archive-drift audit.
-- TEMPORAL_EXTENSION_PROTOCOL.md, TEMPORAL_EXTENSION_AMENDMENT.md and TEMPORAL_EXTENSION_RESULTS.md — original protocol, documented missing-data amendment, and extension findings.
-- har_garch_demo.py and test_har_garch_demo.py — matched HAR-inspired/GARCH benchmark, variance scoring and stress diagnostics.
-- HAR_GARCH_PROTOCOL.md and HAR_GARCH_RESULTS.md — literature motivation, fixed protocol and results.
-- covariance_risk_demo.py and test_covariance_risk_demo.py — PSD covariance forecasts, fixed exposures, scoring and Euler attribution.
-- COVARIANCE_PROTOCOL.md and COVARIANCE_RESULTS.md — method, results, stress and risk decomposition.
-- requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
-
-## Next research steps
-
-1. Extend dependence-aware uncertainty checks to the aggregate industry benchmark and examine per-industry performance without retuning the reported holdout. Evaluate new hypotheses only on genuinely independent future observation windows, without optimizing the known holdout.
-2. Verify permitted security-level total-return coverage, point-in-time identifiers, classifications, corporate actions and delistings.
-3. Extend the environmental coverage pilot using independently verified historical facility-to-parent-to-issuer mappings and contemporaneous source release timestamps, consistent units and data vintages. Public [EPA GHGRP](https://www.epa.gov/ghgreporting) and [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) are candidate sources, not part of the reported experiment.
-4. Evaluate the incremental environmental feature on a genuinely independent security-level risk experiment before making any related claims.
-
-This repository is an educational and recruiter-facing research demonstration. It is not financial advice.
-
+The project originated in a sustainability challenge and has evolved into independent educational research. It is not associated with a financial firm and is not financial advice.
