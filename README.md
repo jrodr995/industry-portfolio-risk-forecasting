@@ -14,6 +14,10 @@ A [dependence-aware uncertainty audit](STOCK_RISK_UNCERTAINTY.md) extends those 
 
 A separate [macro data availability and revision audit](MACRO_VINTAGE_AUDIT.md) reconstructs four features from official Philadelphia Fed GDP, unemployment and industrial production vintage archives across 312 monthly signal dates (2000–2025). Comparing the same economic observation periods to later revisions changes the sign of GDP growth in 22 signal months and industrial production growth in 30. The 1,248 retrospective diagnostic rows are kept separate from the historically eligible features. No market-return model is fitted in this module.
 
+### Do the vintage-aware features improve forecasts?
+
+In a separate [frozen exploratory macro-augmentation experiment](MACRO_AUGMENTATION_RESULTS.md), adding four macro features to the original nine-control factor ridge increased MAE by 29.94% and RMSE by 26.43% across the same 830 holdout predictions. The original baseline replicated exactly. The [pre-results protocol](MACRO_AUGMENTATION_PROTOCOL.md) documents fixed choices and paired month-block resampling; the previously seen baseline holdout makes this exploratory rather than independent confirmation. The negative result is retained without tuning it away.
+
 ## At a glance
 
 | Historical demonstration | Result |
@@ -22,7 +26,7 @@ A separate [macro data availability and revision audit](MACRO_VINTAGE_AUDIT.md) 
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 59 passed |
+| Automated tests | 63 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
 The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. The aggregate and synthetic risk experiments do not use individual securities or real environmental disclosures; the separate stock benchmark does use individual security-level volatility characteristics. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
@@ -81,6 +85,7 @@ Use Python 3.12 in a virtual environment. Exact dependencies from the verified r
     OMP_NUM_THREADS=2 python experiment.py --output results_synthetic
     python environmental_foundation.py --download
     python macro_vintage_audit.py --download
+    python macro_augmentation_demo.py --download
 
 On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
 
@@ -102,11 +107,13 @@ The generated directories remain local and are not tracked by Git:
 - ENVIRONMENTAL_FOUNDATION.md — EPA/SEC coverage, source dates, unresolved eligibility, and reproduction.
 - macro_vintage_audit.py and test_macro_vintage_audit.py — conservative publication-vintage data reconstruction and tests.
 - MACRO_VINTAGE_AUDIT.md — data provenance, revision diagnostics, timing policy and reproduction.
+- macro_augmentation_demo.py and test_macro_augmentation_demo.py — matched frozen baseline and macro-augmented comparison.
+- MACRO_AUGMENTATION_PROTOCOL.md and MACRO_AUGMENTATION_RESULTS.md — pre-results protocol and negative result.
 - requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
 
 ## Next research steps
 
-1. Extend dependence-aware uncertainty checks to the aggregate industry benchmark and examine per-industry performance without retuning the reported holdout. Evaluate macro features in a separate pre-specified frozen risk experiment.
+1. Extend dependence-aware uncertainty checks to the aggregate industry benchmark and examine per-industry performance without retuning the reported holdout. Evaluate new hypotheses only on genuinely independent future observation windows, without optimizing the known holdout.
 2. Verify permitted security-level total-return coverage, point-in-time identifiers, classifications, corporate actions and delistings.
 3. Extend the environmental coverage pilot using independently verified historical facility-to-parent-to-issuer mappings and contemporaneous source release timestamps, consistent units and data vintages. Public [EPA GHGRP](https://www.epa.gov/ghgreporting) and [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) are candidate sources, not part of the reported experiment.
 4. Evaluate the incremental environmental feature on a genuinely independent security-level risk experiment before making any related claims.
