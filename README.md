@@ -10,6 +10,10 @@ A separate [stock-level risk benchmark](STOCK_RISK_RESULTS.md) uses the openly l
 
 A [dependence-aware uncertainty audit](STOCK_RISK_UNCERTAINTY.md) extends those frozen predictions: the 14.59% RMSE reduction has a descriptive 95% paired month-block interval of 12.86–16.28% lower error; the MAE interval crosses zero. No holdout tuning or performance/alpha claim.
 
+## Macroeconomic vintage audit
+
+A separate [macro data availability and revision audit](MACRO_VINTAGE_AUDIT.md) reconstructs four features from official Philadelphia Fed GDP, unemployment and industrial production vintage archives across 312 monthly signal dates (2000–2025). Comparing the same economic observation periods to later revisions changes the sign of GDP growth in 22 signal months and industrial production growth in 30. The 1,248 retrospective diagnostic rows are kept separate from the historically eligible features. No market-return model is fitted in this module.
+
 ## At a glance
 
 | Historical demonstration | Result |
@@ -18,10 +22,10 @@ A [dependence-aware uncertainty audit](STOCK_RISK_UNCERTAINTY.md) extends those 
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 46 passed |
+| Automated tests | 59 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
-The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. Neither risk experiment uses individual securities or real environmental disclosures. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
+The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. The aggregate and synthetic risk experiments do not use individual securities or real environmental disclosures; the separate stock benchmark does use individual security-level volatility characteristics. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
 
 ## Historical findings
 
@@ -62,7 +66,7 @@ This experiment is **not historical evidence**. The synthetic environmental feat
 
 A real-data coverage pilot parses EPA GHGRP 2023 direct point-emitter and parent-company spreadsheets, and links six explicitly reviewed public issuer-name candidates to their archived SEC filings. It measures complete ownership allocations across 6,371 of 6,470 valid direct facility records (98.47%). Candidate issuer links cover 150 unique direct facilities, with 157 facility-parent edges. Every linked result is explicitly ineligible for historical modeling pending contemporaneous data-vintage, ownership and identity verification.
 
-A prospective security-level return contract rejects invalid or duplicate observations, missing provenance, ambiguous identifiers and invalid availability timestamps. It cannot establish licensing or historic coverage. No real stock experiment or actual environmental-feature performance is claimed. [Methods and verified coverage](ENVIRONMENTAL_FOUNDATION.md)
+A prospective security-level return contract rejects invalid or duplicate observations, missing provenance, ambiguous identifiers and invalid availability timestamps. It cannot establish licensing or historic coverage. No real environmental-feature performance is claimed. [Methods and verified coverage](ENVIRONMENTAL_FOUNDATION.md)
 
 ## Reproduce
 
@@ -76,6 +80,7 @@ Use Python 3.12 in a virtual environment. Exact dependencies from the verified r
     OMP_NUM_THREADS=2 python public_factor_demo.py --download
     OMP_NUM_THREADS=2 python experiment.py --output results_synthetic
     python environmental_foundation.py --download
+    python macro_vintage_audit.py --download
 
 On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
 
@@ -95,11 +100,13 @@ The generated directories remain local and are not tracked by Git:
 - HISTORICAL_RESULTS.md and SYNTHETIC_RESULTS.md — detailed results and reproducibility notes.
 - environmental_foundation.py and test_environmental_foundation.py — issuer-linkage pilot and prospective security-return contract.
 - ENVIRONMENTAL_FOUNDATION.md — EPA/SEC coverage, source dates, unresolved eligibility, and reproduction.
+- macro_vintage_audit.py and test_macro_vintage_audit.py — conservative publication-vintage data reconstruction and tests.
+- MACRO_VINTAGE_AUDIT.md — data provenance, revision diagnostics, timing policy and reproduction.
 - requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
 
 ## Next research steps
 
-1. Quantify uncertainty with month-level block-bootstrap or other dependence-aware inference; examine regime and per-industry performance without retuning the reported holdout.
+1. Extend dependence-aware uncertainty checks to the aggregate industry benchmark and examine per-industry performance without retuning the reported holdout. Evaluate macro features in a separate pre-specified frozen risk experiment.
 2. Verify permitted security-level total-return coverage, point-in-time identifiers, classifications, corporate actions and delistings.
 3. Extend the environmental coverage pilot using independently verified historical facility-to-parent-to-issuer mappings and contemporaneous source release timestamps, consistent units and data vintages. Public [EPA GHGRP](https://www.epa.gov/ghgreporting) and [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) are candidate sources, not part of the reported experiment.
 4. Evaluate the incremental environmental feature on a genuinely independent security-level risk experiment before making any related claims.
