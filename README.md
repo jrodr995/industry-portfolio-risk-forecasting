@@ -18,6 +18,10 @@ A separate [macro data availability and revision audit](MACRO_VINTAGE_AUDIT.md) 
 
 In a separate [frozen exploratory macro-augmentation experiment](MACRO_AUGMENTATION_RESULTS.md), adding four macro features to the original nine-control factor ridge increased MAE by 29.94% and RMSE by 26.43% across the same 830 holdout predictions. The original baseline replicated exactly. The [pre-results protocol](MACRO_AUGMENTATION_PROTOCOL.md) documents fixed choices and paired month-block resampling; the previously seen baseline holdout makes this exploratory rather than independent confirmation. The negative result is retained without tuning it away.
 
+### Temporal extension: 2025–2026
+
+A [separate later-window evaluation](TEMPORAL_EXTENSION_RESULTS.md) tests the old frozen models on 200 industry predictions from Jan 2025–Aug 2026 origins, using the separately pinned CRSP CIZ-based French data vintage. The factor Ridge had the lowest MAE and RMSE among the four full-coverage references. On 170 matched predictions, macro augmentation lowered MAE by 1.75% but increased RMSE by 0.20%; uncertainty intervals crossed zero. Three forecast origins lack an exact three-month unemployment change due to the missing October 2025 survey during the federal appropriations lapse, so the pre-outcome amendment prohibits imputation and discloses the restricted sample. This is a retrospective new-to-project window, not live trading evidence.
+
 ## At a glance
 
 | Historical demonstration | Result |
@@ -26,7 +30,7 @@ In a separate [frozen exploratory macro-augmentation experiment](MACRO_AUGMENTAT
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 63 passed |
+| Automated tests | 69 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
 The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. The aggregate and synthetic risk experiments do not use individual securities or real environmental disclosures; the separate stock benchmark does use individual security-level volatility characteristics. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
@@ -86,6 +90,7 @@ Use Python 3.12 in a virtual environment. Exact dependencies from the verified r
     python environmental_foundation.py --download
     python macro_vintage_audit.py --download
     python macro_augmentation_demo.py --download
+    python temporal_extension_demo.py --download
 
 On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
 
@@ -109,6 +114,8 @@ The generated directories remain local and are not tracked by Git:
 - MACRO_VINTAGE_AUDIT.md — data provenance, revision diagnostics, timing policy and reproduction.
 - macro_augmentation_demo.py and test_macro_augmentation_demo.py — matched frozen baseline and macro-augmented comparison.
 - MACRO_AUGMENTATION_PROTOCOL.md and MACRO_AUGMENTATION_RESULTS.md — pre-results protocol and negative result.
+- temporal_extension_demo.py and test_temporal_extension_demo.py — fixed temporal extension and archive-drift audit.
+- TEMPORAL_EXTENSION_PROTOCOL.md, TEMPORAL_EXTENSION_AMENDMENT.md and TEMPORAL_EXTENSION_RESULTS.md — original protocol, documented missing-data amendment, and extension findings.
 - requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
 
 ## Next research steps
