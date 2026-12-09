@@ -8,6 +8,8 @@ This independent research project explores risk forecasting with reproducible da
 
 A separate [stock-level risk benchmark](STOCK_RISK_RESULTS.md) uses the openly licensed Open Source Asset Pricing release. On 819,513 held-out stock-months (15,175 distinct securities), the characteristic ridge reduced RMSE by 14.6% but increased MAE by 2.0% relative to persistence. This is retrospective and conditional on observed next-month volatility, not an alpha or environmental-signal claim.
 
+A [dependence-aware uncertainty audit](STOCK_RISK_UNCERTAINTY.md) extends those frozen predictions: the 14.59% RMSE reduction has a descriptive 95% paired month-block interval of 12.86–16.28% lower error; the MAE interval crosses zero. No holdout tuning or performance/alpha claim.
+
 ## At a glance
 
 | Historical demonstration | Result |
@@ -16,7 +18,7 @@ A separate [stock-level risk benchmark](STOCK_RISK_RESULTS.md) uses the openly l
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 38 passed |
+| Automated tests | 46 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
 The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. Neither risk experiment uses individual securities or real environmental disclosures. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
