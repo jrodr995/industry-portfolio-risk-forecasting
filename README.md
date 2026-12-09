@@ -26,6 +26,10 @@ A [separate later-window evaluation](TEMPORAL_EXTENSION_RESULTS.md) tests the ol
 
 A [matched HAR-inspired and GARCH comparison](HAR_GARCH_RESULTS.md) adds conventional volatility models and variance-specific QLIKE, variance MSE, calibration, and stress diagnostics to the original held-out 830 rows. GARCH had the lowest QLIKE (0.63386 versus factor Ridge 0.68194), but its descriptive paired interval included zero. Five-control Ridge had the lowest MAE, nine-control Ridge had the lowest RMSE and variance MSE. No model dominated, and no tuning was performed on this known holdout. See the [frozen protocol](HAR_GARCH_PROTOCOL.md).
 
+## Portfolio covariance and risk attribution
+
+The [multi-industry covariance study](COVARIANCE_RESULTS.md) combines frozen marginal Ridge forecasts with historical correlations. On 83 previously examined holdout months, it reduced mean covariance Frobenius error by 17.23% and equal-weight portfolio volatility RMSE by 15.24% versus trailing covariance. All 415 forecast/target matrices passed PSD validation. It also tests fixed concentrated and zero-net exposures and demonstrates Euler risk contributions; historical correlations remain unchanged by Ridge scaling. This is exploratory historical risk estimation, not investment performance or optimized allocations.
+
 ## At a glance
 
 | Historical demonstration | Result |
@@ -34,7 +38,7 @@ A [matched HAR-inspired and GARCH comparison](HAR_GARCH_RESULTS.md) adds convent
 | Value-weighted US industry portfolios | 10 |
 | Out-of-sample predictions | 2,990 |
 | Frozen holdout predictions | 830 (2018–2024) |
-| Automated tests | 74 passed |
+| Automated tests | 79 passed |
 | Best holdout MAE | 0.067570 (base ridge model) |
 
 The historical experiment is retrospective, using a fixed public archival dataset. A separate synthetic experiment tests the mechanics of publication-date-aware environmental features. The aggregate and synthetic risk experiments do not use individual securities or real environmental disclosures; the separate stock benchmark does use individual security-level volatility characteristics. A third data-engineering pilot links real EPA and SEC source metadata, without training a model.
@@ -96,6 +100,7 @@ Use Python 3.12 in a virtual environment. Exact dependencies from the verified r
     python macro_augmentation_demo.py --download
     python temporal_extension_demo.py --download
     python har_garch_demo.py --download
+    python covariance_risk_demo.py --download
 
 On Windows, activate the environment using .venv\Scripts\activate and set the OMP_NUM_THREADS variable through your shell. If the original archives have already been downloaded, omit --download. The script never silently accepts a changed source hash. The verified historical run was repeated from an empty data cache with byte-identical metrics and metadata.
 
@@ -123,6 +128,8 @@ The generated directories remain local and are not tracked by Git:
 - TEMPORAL_EXTENSION_PROTOCOL.md, TEMPORAL_EXTENSION_AMENDMENT.md and TEMPORAL_EXTENSION_RESULTS.md — original protocol, documented missing-data amendment, and extension findings.
 - har_garch_demo.py and test_har_garch_demo.py — matched HAR-inspired/GARCH benchmark, variance scoring and stress diagnostics.
 - HAR_GARCH_PROTOCOL.md and HAR_GARCH_RESULTS.md — literature motivation, fixed protocol and results.
+- covariance_risk_demo.py and test_covariance_risk_demo.py — PSD covariance forecasts, fixed exposures, scoring and Euler attribution.
+- COVARIANCE_PROTOCOL.md and COVARIANCE_RESULTS.md — method, results, stress and risk decomposition.
 - requirements-lock.txt, requirements.txt and requirements-foundation.txt — environment specification.
 
 ## Next research steps
